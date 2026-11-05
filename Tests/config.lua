@@ -162,6 +162,113 @@ checks['plugin-options'] = function()
   end
 end
 
+checks['git-overview'] = function()
+  local api = vim.api
+  require('lazy').load { plugins = { 'mini.nvim', 'gitsigns.nvim' } }
+  local map = require 'mini.map'
+  local directory = vim.fn.tempname()
+  vim.fn.mkdir(directory, 'p')
+  local function git(...)
+    local command = { 'git', '-C', directory }
+    vim.list_extend(command, { ... })
+    local result = vim.system(command, { text = true }):wait()
+    assert(result.code == 0, result.stderr)
+  end
+  git('init', '-q')
+  local lines = {}
+  for i = 1, 120 do
+    lines[i] = 'line ' .. i
+  end
+  local path = directory .. '/overview.txt'
+  vim.fn.writefile(lines, path)
+  git('add', '.')
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'baseline')
+  table.remove(lines, 1)
+  lines[60] = 'changed middle'
+  lines[#lines + 1] = 'added end'
+  vim.fn.writefile(lines, path)
+  vim.cmd.edit(path)
+  local source = api.nvim_get_current_buf()
+  local function map_win()
+    return map.current.win_data[api.nvim_get_current_tabpage()]
+  end
+  local function marks()
+    local buf = map.current.buf_data.map
+    return buf and api.nvim_buf_get_extmarks(buf, api.nvim_get_namespaces().MiniMapIntegrations, 0, -1, { details = true }) or {}
+  end
+  assert(
+    vim.wait(3000, function()
+      return map_win() and #marks() >= 3
+    end),
+    'Git overview did not show real Git hunks'
+  )
+  local height = api.nvim_win_get_height(map_win())
+  local found = {}
+  for _, mark in ipairs(marks()) do
+    found[mark[2]] = mark[4].hl_group
+  end
+  assert(found[0] == 'GitSignsDelete', 'top deletion is missing')
+  assert(found[math.floor(59 * height / 120)] == 'GitSignsDelete', 'middle change is misplaced')
+  assert(found[height - 1] == 'GitSignsAdd', 'bottom addition is missing')
+  assert(api.nvim_win_get_width(map_win()) == 2 and not api.nvim_win_get_config(map_win()).focusable, 'overview must be narrow and unfocusable')
+  assert(map.config.symbols.scroll_view == '', 'viewport indicator must be hidden')
+  local function check_cursor(line, row)
+    api.nvim_win_set_cursor(0, { line, 0 })
+    api.nvim_exec_autocmds('CursorMoved', { buffer = source })
+    assert(
+      vim.wait(1000, function()
+        local cursor_marks = api.nvim_buf_get_extmarks(map.current.buf_data.map, api.nvim_get_namespaces().MiniMapScrollLine, 0, -1, { details = true })
+        return #cursor_marks == 1 and cursor_marks[1][2] == row and cursor_marks[1][3] == 0 and cursor_marks[1][4].virt_text[1][1] == '▶'
+      end),
+      'cursor marker did not follow the source position'
+    )
+  end
+  check_cursor(1, 0)
+  check_cursor(60, math.floor(59 * height / 120))
+  check_cursor(120, height - 1)
+  for _, mark in ipairs(marks()) do
+    assert(mark[3] == 1, 'cursor marker must not obscure Git colors')
+  end
+
+  vim.o.lines = vim.o.lines + 10
+  api.nvim_exec_autocmds('VimResized', {})
+  assert(
+    vim.wait(1000, function()
+      return api.nvim_win_get_height(map_win()) == height + 10 and api.nvim_buf_line_count(map.current.buf_data.map) == height + 10
+    end),
+    'overview did not resize with editor'
+  )
+  check_cursor(120, height + 9)
+  api.nvim_buf_set_lines(source, 0, -1, false, { 'one', 'two', 'three' })
+  api.nvim_exec_autocmds('TextChanged', { buffer = source })
+  assert(
+    vim.wait(1000, function()
+      return api.nvim_buf_line_count(map.current.buf_data.map) == 3
+    end),
+    'short file was stretched'
+  )
+  check_cursor(2, 1)
+
+  vim.fn.maparg('<leader>tm', 'n', false, true).callback()
+  assert(not map_win(), 'toggle did not hide overview')
+  vim.fn.maparg('<leader>tm', 'n', false, true).callback()
+  assert(map_win(), 'toggle did not restore overview')
+  vim.cmd 'enew!'
+  vim.bo.buftype = 'nofile'
+  assert(
+    vim.wait(1000, function()
+      return not map_win()
+    end),
+    'special buffer retained overview'
+  )
+  api.nvim_set_current_buf(source)
+  vim.b.large_file = true
+  api.nvim_exec_autocmds('BufEnter', { buffer = source })
+  vim.wait(100)
+  assert(not map_win(), 'large-file mode retained overview')
+  vim.fn.delete(directory, 'rf')
+end
+
 checks['folds'] = function()
   vim.cmd 'enew'
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'def outer():', '    if True:', '        return 1', '', 'outer()' })

@@ -776,6 +776,7 @@ require('lazy').setup({
       require('mini.ai').setup {
         n_lines = 500,
       }
+      require('custom.git_overview').setup()
     end,
   },
   { -- Highlight and indent with Neovim's native Treesitter APIs

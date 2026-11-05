@@ -93,6 +93,15 @@ Search starts at the project root by default. Choosing another scope leaves
 the working directory alone. In the open-files scope, grep searches saved
 contents on disk.
 
+## Git overview
+
+A thin strip at the right edge maps the current file's Git changes: green for
+added lines, red for changed or deleted lines. Long files fit the editor height;
+short files use one row per line. It follows editor resizing and has no scroll
+handle or code preview. `Space t m` toggles it. Special buffers and large-file
+mode hide it. Git colors fill one terminal column with a solid `█` glyph;
+a `▶` in the adjacent column marks the cursor's position in the whole file.
+
 ## Copy and paste
 
 ### Copy with context

@@ -1,7 +1,7 @@
 .PHONY: check check-config check-experience check-workflows check-theme check-hooks install-hooks
 
 CONFIG_CHECKS := plugins undo window-picker last-position textobjects ruby \
-	parser-install dap lua-lsp go-lsp plugin-options folds
+	parser-install dap lua-lsp go-lsp plugin-options folds git-overview
 
 check-workflows:
 	nvim --headless -n -i NONE \
