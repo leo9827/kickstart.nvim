@@ -89,6 +89,8 @@ Use `Space s S` to choose where to search: the project, the current file's
 folder, or open files. That choice applies to `Space s f` (files),
 `Space s g` (grep), and `Space s w` (current word).
 
+`Space s m` (modified files) and `Space g s` both open Git status.
+
 Search starts at the project root by default. Choosing another scope leaves
 the working directory alone. In the open-files scope, grep searches saved
 contents on disk.

@@ -29,6 +29,7 @@ vim.keymap.set('n', '[l', '<cmd>lprev<CR>zz', { desc = 'Previous location' })
 vim.keymap.set('n', ']l', '<cmd>lnext<CR>zz', { desc = 'Next location' })
 
 vim.keymap.set('n', '<leader>gs', '<cmd>Telescope git_status<CR>', { desc = 'Git status' })
+vim.keymap.set('n', '<leader>sm', '<cmd>Telescope git_status<CR>', { desc = 'Search modified files (Git status)' })
 vim.keymap.set('n', '<leader>th', require('custom.theme').toggle, { desc = 'Toggle light/dark theme' })
 
 require('custom.jump_beacon').setup()
