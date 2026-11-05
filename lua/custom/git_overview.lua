@@ -13,7 +13,8 @@ function M.setup()
       scroll_view = '',
     },
     -- Keep the cursor marker beside Git colors so neither hides the other.
-    window = { width = 2, winblend = 0, focusable = false, show_integration_count = false },
+    -- Stay above treesitter-context (zindex 20), below ordinary popup windows (50).
+    window = { width = 2, winblend = 0, focusable = false, show_integration_count = false, zindex = 21 },
   }
 
   local enabled = true
