@@ -30,6 +30,10 @@ return {
   'stevearc/oil.nvim',
   ---@module 'oil'
   opts = {
+    win_options = {
+      signcolumn = 'yes:2',
+      statuscolumn = '',
+    },
     -- 默认视图类型: 'tree'(树形) 或 'list'(列表)
     view_options = {
       show_hidden = false, -- 是否显示隐藏文件
@@ -56,11 +60,14 @@ return {
     use_default_keymaps = true, -- 是否使用默认键位映射
   },
   -- 可选依赖：文件图标支持
-  dependencies = { { 'echasnovski/mini.icons', opts = {} } },
+  dependencies = { 'echasnovski/mini.icons' },
   -- 也可以使用 nvim-web-devicons 作为图标提供者
   -- dependencies = { "nvim-tree/nvim-web-devicons" },
 
   -- Delay load until :Oil command is used
   lazy = true,
   cmd = { 'Oil', 'OilOpen', 'OilToggle' },
+  keys = {
+    { '-', '<cmd>Oil<CR>', desc = 'Open parent directory (Oil)' },
+  },
 }

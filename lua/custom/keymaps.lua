@@ -23,15 +23,60 @@ vim.keymap.set('n', '<leader>S', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><
 })
 vim.keymap.set('n', '<leader>cx', '<cmd>!chmod +x %<CR>', { silent = true, desc = 'Make file executable' })
 
-vim.keymap.set('n', '[q', '<cmd>cprev<CR>zz', { desc = 'Previous quickfix' })
-vim.keymap.set('n', ']q', '<cmd>cnext<CR>zz', { desc = 'Next quickfix' })
-vim.keymap.set('n', '[l', '<cmd>lprev<CR>zz', { desc = 'Previous location' })
-vim.keymap.set('n', ']l', '<cmd>lnext<CR>zz', { desc = 'Next location' })
+local repeatable = require 'custom.repeatable'
+local function step_list(cmd)
+  if pcall(vim.cmd, cmd) then
+    vim.cmd 'normal! zz'
+  end
+end
+local next_qf, prev_qf = repeatable.pair(function()
+  step_list 'cnext'
+end, function()
+  step_list 'cprev'
+end)
+local next_loc, prev_loc = repeatable.pair(function()
+  step_list 'lnext'
+end, function()
+  step_list 'lprev'
+end)
+vim.keymap.set('n', '[q', prev_qf, { desc = 'Previous quickfix' })
+vim.keymap.set('n', ']q', next_qf, { desc = 'Next quickfix' })
+vim.keymap.set('n', '[l', prev_loc, { desc = 'Previous location' })
+vim.keymap.set('n', ']l', next_loc, { desc = 'Next location' })
+
+-- Close auxiliary read-only buffers uniformly with `q`.
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('QuickClose', { clear = true }),
+  pattern = { 'help', 'qf', 'man', 'checkhealth', 'notify', 'gitsigns-blame', 'startuptime', 'query' },
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+    vim.keymap.set('n', 'q', function()
+      if #vim.api.nvim_tabpage_list_wins(0) > 1 then
+        pcall(vim.cmd.close)
+      else
+        pcall(vim.cmd.bdelete)
+      end
+    end, { buffer = ev.buf, silent = true, nowait = true, desc = 'Close window' })
+  end,
+})
+
+-- Create missing parent directories automatically when saving a new file path.
+vim.api.nvim_create_autocmd('BufWritePre', {
+  group = vim.api.nvim_create_augroup('AutoCreateDir', { clear = true }),
+  callback = function(ev)
+    if ev.match:match '^%w%w+:[\\/][\\/]' then
+      return
+    end
+    local file = vim.uv.fs_realpath(ev.match) or ev.match
+    vim.fn.mkdir(vim.fn.fnamemodify(file, ':p:h'), 'p')
+  end,
+})
 
 vim.keymap.set('n', '<leader>gs', '<cmd>Telescope git_status<CR>', { desc = 'Git status' })
 vim.keymap.set('n', '<leader>sm', '<cmd>Telescope git_status<CR>', { desc = 'Search modified files (Git status)' })
 vim.keymap.set('n', '<leader>th', require('custom.theme').toggle, { desc = 'Toggle light/dark theme' })
 
+repeatable.setup()
 require('custom.jump_beacon').setup()
 
 require('custom.return_ticket').setup()

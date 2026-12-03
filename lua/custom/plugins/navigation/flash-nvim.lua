@@ -19,13 +19,12 @@ return {
     modes = {
       char = {
         enabled = true, -- f/t 这种行内跳转可以不用增强功能，或者关掉以保持原生感
+        keys = { 'f', 'F', 't', 'T' },
         min_pattern_length = 0,
         multi_line = true, -- 如果你希望 f 跳得更远，可以开启这个
         autohide = false, -- 自动跳转：如果当前行只有一个匹配项，按了 f{char} 直接跳过去，不显标签
-        -- 只有当你在 1 秒内连续按同一个键时，才显示标签（比如按 f 之后没跳到想去的地方，再按一次 f）
-        jump_labels = function(motion)
-          return motion:find 'f' or motion:find 'F'
-        end,
+        -- 保持原生 f/F/t/T 单次跳转与 `;`/`,` 连续重复，避免 t/T 因 jump_labels loop 丢失重复状态
+        jump_labels = false,
       },
       search = {
         enabled = false, -- 保持原生 /? 搜索，避免输入过程中被 label 提前截断
@@ -61,7 +60,7 @@ return {
       function()
         require('flash').treesitter()
       end,
-      mode = { 'n', 'x', 'o' },
+      mode = { 'n', 'o' },
       desc = 'Flash Treesitter',
     },
   },

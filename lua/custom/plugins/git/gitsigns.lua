@@ -38,12 +38,13 @@ return {
           end
         end)
       end
-      map('n', ']c', function()
+      local next_hunk, prev_hunk = require('custom.repeatable').pair(function()
         navigate 'next'
-      end, 'Next git change')
-      map('n', '[c', function()
+      end, function()
         navigate 'prev'
-      end, 'Previous git change')
+      end)
+      map('n', ']c', next_hunk, 'Next git change')
+      map('n', '[c', prev_hunk, 'Previous git change')
 
       map('v', '<leader>hs', function()
         gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
@@ -65,6 +66,7 @@ return {
       end, 'Git: diff against last commit')
       map('n', '<leader>tb', gitsigns.toggle_current_line_blame, 'Toggle git blame line')
       map('n', '<leader>tD', gitsigns.toggle_deleted, 'Toggle deleted lines')
+      vim.api.nvim_exec_autocmds('User', { pattern = 'GitsignsAttach', data = { bufnr = bufnr } })
     end,
   },
 }

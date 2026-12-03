@@ -1,7 +1,7 @@
 local M = {}
 local api = vim.api
 
-function M.copy(diagnostics)
+local function current_selection()
   local mode = vim.fn.mode()
   local first, last, lines
   if mode == 'v' or mode == 'V' or mode == '\22' then
@@ -18,6 +18,11 @@ function M.copy(diagnostics)
   local path = api.nvim_buf_get_name(0)
   local root = vim.fs.root(0, { '.git', 'go.mod', 'package.json' }) or vim.fn.getcwd()
   local relative = path ~= '' and (vim.fs.relpath(root, path) or path) or '[No Name]'
+  return relative, first, last, lines
+end
+
+function M.copy(diagnostics)
+  local relative, first, last, lines = current_selection()
   local fence = '```'
   for ticks in table.concat(lines, '\n'):gmatch '`+' do
     if #ticks >= #fence then
@@ -48,6 +53,13 @@ function M.copy(diagnostics)
   vim.notify('Copied code with source' .. (diagnostics and ' and diagnostics' or ''))
 end
 
+function M.copy_location()
+  local relative, first, last = current_selection()
+  local location = first == last and ('%s:%d'):format(relative, first) or ('%s:%d-%d'):format(relative, first, last)
+  vim.fn.setreg('+', location, 'v')
+  vim.notify('Copied location: ' .. location)
+end
+
 function M.setup()
   vim.keymap.set({ 'n', 'x' }, '<leader>cy', function()
     M.copy(false)
@@ -55,6 +67,7 @@ function M.setup()
   vim.keymap.set({ 'n', 'x' }, '<leader>cY', function()
     M.copy(true)
   end, { desc = 'Copy code with source and diagnostics' })
+  vim.keymap.set({ 'n', 'x' }, '<leader>cp', M.copy_location, { desc = 'Copy file path and line' })
 end
 
 return M
