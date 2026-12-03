@@ -10,7 +10,7 @@ return {
   event = 'InsertEnter',
   opts = {
     check_ts = true, -- 利用 treesitter 更智能地处理字符串/注释
-    disable_filetype = { 'TelescopePrompt', 'spectre_panel', 'neo-tree' },
+    disable_filetype = { 'TelescopePrompt', 'grug-far', 'neo-tree', 'snacks_input', 'snacks_picker_input' },
     fast_wrap = {
       map = '<M-e>',
       chars = { '{', '[', '(', '"', "'" },

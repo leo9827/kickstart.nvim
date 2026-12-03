@@ -122,7 +122,7 @@ return {
         -- Let completion follow the centered input instead of pinning it to the top.
         command_palette = false,
         long_message_to_split = true, -- long messages will be sent to a split
-        inc_rename = false, -- enables an input dialog for inc-rename.nvim
+        inc_rename = true, -- enables an input dialog for inc-rename.nvim
         lsp_doc_border = true,
       },
     }

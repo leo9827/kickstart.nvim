@@ -4,13 +4,7 @@ return {
   keys = {
     { '<leader>u', '<cmd>Telescope undo<CR>', desc = 'Search undo history' },
   },
-  opts = {
-    extensions = {
-      undo = {},
-    },
-  },
-  config = function(_, opts)
-    require('telescope').setup(opts)
+  config = function()
     require('telescope').load_extension 'undo'
   end,
 }

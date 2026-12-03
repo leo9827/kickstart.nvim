@@ -6,14 +6,23 @@ return {
     'kevinhwang91/promise-async',
   },
   config = function()
-    vim.o.foldcolumn = '1'
+    vim.o.foldcolumn = '0'
     vim.o.foldlevel = 99
     vim.o.foldlevelstart = 99
     vim.o.foldenable = true
 
     require('ufo').setup {
       provider_selector = function(bufnr, filetype)
-        if filetype == 'neo-tree' or require('custom.large_file').is_large(bufnr) then
+        local name = vim.api.nvim_buf_get_name(bufnr)
+        if
+          filetype == 'neo-tree'
+          or filetype == 'grug-far'
+          or filetype == 'qf'
+          or filetype:match '^snacks_'
+          or filetype:match '^codediff'
+          or name:match '^codediff://'
+          or require('custom.large_file').is_large(bufnr)
+        then
           return ''
         end
         return { 'treesitter', 'indent' }

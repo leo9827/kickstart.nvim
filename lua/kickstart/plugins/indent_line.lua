@@ -14,8 +14,8 @@ return {
       indent = { char = '│', tab_char = '│' },
       scope = { enabled = true, show_start = false, show_end = false },
       exclude = {
-        filetypes = { 'help', 'neo-tree', 'lazy', 'dashboard', 'alpha', 'Trouble', 'trouble', 'gitcommit' },
-        buftypes = { 'terminal', 'nofile' },
+        filetypes = { 'help', 'neo-tree', 'lazy', 'dashboard', 'alpha', 'Trouble', 'trouble', 'gitcommit', 'grug-far' },
+        buftypes = { 'terminal', 'nofile', 'quickfix', 'prompt' },
       },
     },
   },
