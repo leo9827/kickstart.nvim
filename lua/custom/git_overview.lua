@@ -23,7 +23,7 @@ function M.setup()
       return
     end
     vim.b.minimap_disable = vim.b.large_file == true
-    if enabled and vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= '' and not vim.b.minimap_disable then
+    if enabled and not vim.t.codediff_mode and vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= '' and not vim.b.minimap_disable then
       map.open()
     else
       map.close()

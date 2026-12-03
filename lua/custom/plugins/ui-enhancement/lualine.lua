@@ -51,9 +51,25 @@ return {
             end,
             color = 'DiagnosticWarn',
           },
+          {
+            function()
+              return require('custom.mode_hint').hint()
+            end,
+            color = 'DiagnosticInfo',
+          },
           { 'filetype', icon_only = true, separator = '', padding = { left = 1, right = 0 } },
-          { 'encoding' },
-          { 'fileformat' },
+          {
+            'encoding',
+            cond = function()
+              return not require('custom.mode_hint').is_active()
+            end,
+          },
+          {
+            'fileformat',
+            cond = function()
+              return not require('custom.mode_hint').is_active()
+            end,
+          },
         },
         lualine_y = {
           {
