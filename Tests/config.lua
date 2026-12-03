@@ -2,19 +2,53 @@
 local checks = {}
 
 checks['plugins'] = function()
-  local mappings = { '<leader>u', '<leader>wp' }
+  local mappings = {
+    '<leader>u',
+    '<leader>wp',
+    '<leader>gd',
+    '-',
+    '<leader>sp',
+    '<leader>z',
+    '<leader>Z',
+    '<leader><leader>',
+    '<leader>sb',
+    '<leader>cp',
+  }
   for _, lhs in ipairs(mappings) do
     assert(vim.fn.maparg(lhs, 'n') ~= '', lhs .. ' mapping is missing')
   end
+  assert(vim.o.winborder == 'rounded', 'winborder must be rounded')
+  local wk_opts = require('which-key.config').options
+  assert(wk_opts.preset == 'helix', 'which-key preset must be helix')
   local groups = {}
-  for _, spec in ipairs(require('which-key.config').options.spec) do
+  for _, spec in ipairs(wk_opts.spec) do
     groups[spec[1]] = spec.group
   end
   assert(groups['<leader>g'] == '[G]it', 'Git which-key group is missing')
   assert(groups['<leader>w'] == '[W]orkspace', 'Workspace which-key group is missing')
   assert(groups['<leader>m'] == '[M]arks', 'Marks which-key group is missing')
+  assert(groups['<leader>x'] == '[X] Diagnostics', 'Diagnostics which-key group is missing')
+  assert(groups['<leader>c'] == '[C]ode / Copy', 'Code/Copy which-key group is missing')
   local plugins = require('lazy.core.config').plugins
   assert(plugins['telescope-undo.nvim'], 'telescope-undo plugin is missing')
+  assert(plugins['codediff.nvim'], 'codediff plugin is missing')
+  assert(not plugins['diffview.nvim'], 'diffview plugin must be removed')
+  assert(plugins['grug-far.nvim'], 'grug-far plugin is missing')
+  assert(not plugins['nvim-spectre'], 'nvim-spectre plugin must be removed')
+  assert(plugins['inc-rename.nvim'], 'inc-rename plugin is missing')
+  assert(plugins['quicker.nvim'], 'quicker plugin is missing')
+  assert(plugins['ts-comments.nvim'], 'ts-comments plugin is missing')
+  assert(plugins['snacks.nvim'], 'snacks plugin is missing')
+  assert(plugins['mini.icons'], 'mini.icons plugin is missing')
+  assert(plugins['tiny-inline-diagnostic.nvim'], 'tiny-inline-diagnostic plugin is missing')
+  assert(plugins['nvim-highlight-colors'], 'nvim-highlight-colors plugin is missing')
+  assert(plugins['colorful-winsep.nvim'], 'colorful-winsep plugin is missing')
+  assert(plugins['oil-git-status.nvim'], 'oil-git-status plugin is missing')
+  for _, removed in ipairs { 'dressing.nvim', 'FTerm.nvim', 'nvim-web-devicons', 'go.nvim', 'guihua.lua', 'gopher.nvim' } do
+    assert(not plugins[removed], removed .. ' must be removed')
+  end
+  local icon = require('nvim-web-devicons').get_icon 'init.lua'
+  assert(type(icon) == 'string' and icon ~= '', 'mini.icons did not mock nvim-web-devicons')
   assert(plugins['nvim-dap-virtual-text'], 'DAP virtual text plugin is missing')
   assert(plugins['nvim-treesitter'].branch == 'main' and plugins['nvim-treesitter'].lazy == false, 'Treesitter must use non-lazy main')
   assert(plugins['nvim-treesitter-textobjects'].branch == 'main', 'Treesitter textobjects must use main')
@@ -24,7 +58,12 @@ checks['plugins'] = function()
 end
 
 checks['undo'] = function()
+  require('lazy').load { plugins = { 'telescope.nvim' } }
+  assert(require('telescope.config').values.sorting_strategy == 'ascending', 'Telescope sorting_strategy wrong before undo load')
+  assert(require('telescope.config').values.layout_config.prompt_position == 'top', 'Telescope prompt_position wrong before undo load')
   vim.cmd 'Lazy load telescope-undo.nvim'
+  assert(require('telescope.config').values.sorting_strategy == 'ascending', 'telescope-undo overwrote sorting_strategy')
+  assert(require('telescope.config').values.layout_config.prompt_position == 'top', 'telescope-undo overwrote prompt_position')
   vim.cmd 'enew'
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'first' })
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'second' })
@@ -121,15 +160,17 @@ checks['lua-lsp'] = function()
     'lua_ls did not attach'
   )
   assert(vim.fn.maparg('<C-t>', 'n') == '', '<C-t> must remain native')
-  assert(vim.fn.maparg('<leader>tf', 'n') ~= '', 'FTerm mapping is missing')
+  assert(vim.fn.maparg('<leader>tf', 'n') ~= '', 'Floating terminal mapping is missing')
   assert(vim.fn.maparg('<leader>x', 'n') == '', '<leader>x must remain a prefix')
   assert(vim.fn.maparg('<leader>cx', 'n') ~= '', 'executable mapping is missing')
   assert(vim.fn.maparg('<leader>th', 'n') ~= '', 'theme toggle mapping is missing')
+  assert(vim.fn.maparg('<leader>rn', 'n', false, true).expr == 1, 'LSP rename must use IncRename expr')
+  local inc_cmd = vim.api.nvim_get_commands({})['IncRename']
+  assert(inc_cmd and inc_cmd.preview, 'IncRename must register its preview callback on LspAttach')
 end
 
 checks['go-lsp'] = function()
-  vim.cmd 'enew'
-  vim.cmd 'setfiletype go'
+  vim.cmd.edit(vim.fn.tempname() .. '.go')
   assert(
     vim.wait(7000, function()
       return #vim.lsp.get_clients { bufnr = 0, name = 'gopls' } > 0
@@ -145,6 +186,8 @@ checks['plugin-options'] = function()
   vim.cmd 'Lazy load nvim-ufo'
   vim.cmd 'Lazy load aerial.nvim'
   vim.cmd 'Lazy load nvim-lint'
+  vim.cmd 'Lazy load codediff.nvim'
+  vim.cmd 'Lazy load inc-rename.nvim'
   local scroll = require('neoscroll.config').opts
   assert(
     scroll.easing == 'sine' and scroll.duration_multiplier == 0.6 and scroll.easing_function == nil and scroll.performance_options == nil,
@@ -154,12 +197,66 @@ checks['plugin-options'] = function()
   local providers = provider_selector(0, 'python', '')
   assert(providers[1] == 'treesitter' and providers[2] == 'indent', 'Python folding provider is disabled')
   assert(provider_selector(0, 'neo-tree', 'nofile') == '', 'Neo-tree folding provider is enabled')
+  assert(provider_selector(0, 'codediff-explorer', 'nofile') == '', 'CodeDiff explorer folding provider is enabled')
+  assert(provider_selector(0, 'grug-far', 'nofile') == '', 'grug-far folding provider is enabled')
+  assert(provider_selector(0, 'qf', 'quickfix') == '', 'quickfix folding provider is enabled')
+  assert(provider_selector(0, 'snacks_input', 'prompt') == '', 'snacks_input folding provider is enabled')
+  assert(require('codediff.config').options.diff.layout == 'side-by-side', 'CodeDiff must default to side-by-side')
+  assert(vim.fn.exists ':IncRename' == 2, 'IncRename command is missing')
   require('aerial').sync_load()
   local aerial = require 'aerial.config'
   assert(aerial.layout.min_width == 24 and aerial.layout.max_width[1] == 48 and aerial.show_numbers == nil, 'invalid Aerial configuration')
   for _, autocmd in ipairs(vim.api.nvim_get_autocmds { group = 'lint' }) do
     assert(autocmd.event ~= 'InsertLeave' and autocmd.event ~= 'BufEnter', 'lint runs too frequently')
   end
+  local hint = require 'custom.mode_hint'
+  vim.cmd 'enew'
+  assert(hint.hint() == '', 'normal buffer should have no mode hint')
+  vim.bo.filetype = 'oil'
+  assert(hint.hint():find('CR 打开', 1, true), 'oil mode hint missing')
+  vim.bo.filetype = 'qf'
+  assert(hint.hint():find('展开上下文', 1, true), 'qf mode hint missing')
+  vim.bo.filetype = 'grug-far'
+  assert(hint.hint():find('Space r', 1, true), 'grug-far mode hint missing')
+  vim.bo.filetype = ''
+  vim.t.codediff_mode = 'history'
+  local history_hint = hint.hint()
+  vim.t.codediff_mode = nil
+  assert(
+    history_hint:find('切换', 1, true) and not history_hint:find('Space hs', 1, true) and not history_hint:find('Space e', 1, true),
+    'codediff history mode hint should not show explorer actions'
+  )
+
+  require('lazy').load { plugins = { 'oil.nvim' } }
+  local oil_cfg = require 'oil.config'
+  assert(oil_cfg.win_options.statuscolumn == '', 'oil win_options.statuscolumn should stay empty for oil-git-status signs')
+  assert(oil_cfg.win_options.signcolumn == 'yes:2', 'oil win_options.signcolumn should reserve two columns')
+
+  -- Repeatable quickfix navigation: ]q then ; moves forward, , moves backward, and operator-pending d; does not repeat list jumps.
+  local tmp = vim.fn.tempname()
+  vim.fn.writefile({ 'one', 'two', 'three' }, tmp)
+  vim.fn.setqflist {
+    { filename = tmp, lnum = 1, col = 1, text = '1' },
+    { filename = tmp, lnum = 2, col = 1, text = '2' },
+    { filename = tmp, lnum = 3, col = 1, text = '3' },
+  }
+  vim.cmd.edit(tmp)
+  local qf_buf = vim.api.nvim_get_current_buf()
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  vim.api.nvim_feedkeys(vim.keycode ']q', 'xt', false)
+  assert(vim.api.nvim_win_get_cursor(0)[1] == 2, ']q did not move to second quickfix item')
+  vim.api.nvim_feedkeys(';', 'xt', false)
+  assert(vim.api.nvim_win_get_cursor(0)[1] == 3, '; did not repeat quickfix forward')
+  vim.api.nvim_feedkeys(';', 'xt', false)
+  assert(vim.api.nvim_win_get_cursor(0)[1] == 3, 'past-end ; should safely stay on last quickfix item')
+  vim.api.nvim_feedkeys(',', 'xt', false)
+  assert(vim.api.nvim_win_get_cursor(0)[1] == 2, ', did not repeat quickfix backward')
+  vim.api.nvim_feedkeys(vim.keycode 'd;', 'xt', false)
+  assert(vim.api.nvim_get_mode().mode == 'n' and vim.api.nvim_win_get_cursor(0)[1] == 2, 'd; should not advance quickfix in operator-pending mode')
+  assert(#vim.api.nvim_buf_get_lines(qf_buf, 0, -1, false) == 3, 'd; after ]q should leave buffer lines intact')
+  vim.cmd.enew()
+  vim.api.nvim_buf_delete(qf_buf, { force = true })
+  vim.fn.delete(tmp)
 end
 
 checks['git-overview'] = function()

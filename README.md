@@ -110,8 +110,9 @@ a `▶` in the adjacent column marks the cursor's position in the whole file.
 
 - `Space c y`: copy the selection, or current line, with its path and line range.
 - `Space c Y`: also include diagnostics in that range.
+- `Space c p`: copy only the relative path and line or line range.
 
-Both shortcuts put a Markdown excerpt in the clipboard.
+Both `Space c y` and `Space c Y` put a Markdown excerpt in the clipboard, while `Space c p` copies a `path:line` reference.
 
 ### Copy history
 

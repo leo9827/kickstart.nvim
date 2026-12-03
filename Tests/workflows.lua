@@ -117,6 +117,15 @@ local function test_context_copy()
   end
   vim.o.selection = selection
   vim.diagnostic.reset(ns)
+
+  -- Location copy copies relative path:line in normal mode and path:start-end in visual mode.
+  keys 'gg'
+  require('custom.context_copy').copy_location()
+  check(vim.fn.getreg '+' == 'pkg/context.lua:1', 'single-line location copy failed')
+  keys 'ggVj'
+  require('custom.context_copy').copy_location()
+  check(vim.fn.getreg '+' == 'pkg/context.lua:1-2', 'range location copy failed')
+  keys '<Esc>'
 end
 
 local function test_copy_history()
