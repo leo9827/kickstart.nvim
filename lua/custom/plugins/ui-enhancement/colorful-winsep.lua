@@ -8,6 +8,7 @@ return {
   event = 'WinLeave',
   opts = {
     border = 'rounded',
+    animate = { enabled = false },
     excluded_ft = {
       'lazy',
       'TelescopePrompt',

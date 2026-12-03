@@ -3,6 +3,7 @@ return {
   event = 'BufReadPre',
   opts = {
     sign_priority = 6,
+    max_file_length = 20000,
     signs = {
       add = { text = '+' },
       change = { text = '~' },

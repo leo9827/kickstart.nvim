@@ -1,6 +1,7 @@
 local M = {}
 local api = vim.api
 local saved = {}
+local checked = {}
 local max_bytes = 1024 * 1024
 
 function M.is_large(bufnr)
@@ -8,29 +9,39 @@ function M.is_large(bufnr)
   return api.nvim_buf_is_valid(bufnr) and vim.b[bufnr].large_file == true
 end
 
-local function detect(bufnr)
+local function detect(bufnr, pre_read)
   if vim.b[bufnr].large_file_override ~= nil then
     return vim.b[bufnr].large_file_override
   end
+  if pre_read or not api.nvim_buf_is_loaded(bufnr) then
+    local size = vim.uv.fs_stat(api.nvim_buf_get_name(bufnr))
+    return (size and size.size >= max_bytes) or false
+  end
+  local tick = api.nvim_buf_get_changedtick(bufnr)
+  local cached = checked[bufnr]
+  if cached and cached.tick == tick then
+    return cached.result
+  end
+  local result = false
   local size = vim.uv.fs_stat(api.nvim_buf_get_name(bufnr))
-  if size and size.size >= max_bytes then
-    return true
-  end
-  if not api.nvim_buf_is_loaded(bufnr) then
-    return false
-  end
   local count = api.nvim_buf_line_count(bufnr)
-  if count >= 20000 or api.nvim_buf_get_offset(bufnr, count) >= max_bytes then
-    return true
-  end
-  for start = 0, count - 1, 256 do
-    for _, line in ipairs(api.nvim_buf_get_lines(bufnr, start, math.min(start + 256, count), false)) do
-      if #line >= 2000 then
-        return true
+  if (size and size.size >= max_bytes) or count >= 20000 or api.nvim_buf_get_offset(bufnr, count) >= max_bytes then
+    result = true
+  else
+    for start = 0, count - 1, 256 do
+      for _, line in ipairs(api.nvim_buf_get_lines(bufnr, start, math.min(start + 256, count), false)) do
+        if #line >= 2000 then
+          result = true
+          break
+        end
+      end
+      if result then
+        break
       end
     end
   end
-  return false
+  checked[bufnr] = { tick = tick, result = result }
+  return result
 end
 
 local function update_breadcrumbs(bufnr, large, previous)
@@ -143,8 +154,12 @@ function M.setup()
       if vim.bo[event.buf].buftype ~= '' then
         return
       end
+      local pre_read = event.event == 'BufReadPre'
+      if pre_read then
+        checked[event.buf] = nil
+      end
       local previous = M.is_large(event.buf)
-      vim.b[event.buf].large_file = detect(event.buf)
+      vim.b[event.buf].large_file = detect(event.buf, pre_read)
       if previous or M.is_large(event.buf) then
         apply(event.buf)
         vim.schedule(function()
@@ -171,6 +186,7 @@ function M.setup()
     group = group,
     callback = function(event)
       saved[event.buf] = nil
+      checked[event.buf] = nil
     end,
   })
   vim.keymap.set('n', '<leader>tl', M.toggle, { desc = 'Toggle file light mode' })

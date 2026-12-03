@@ -314,7 +314,7 @@ function M.setup()
   api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'BufWritePost', 'FileChangedShellPost' }, {
     group = group,
     callback = function(event)
-      if not last or not is_module_source(event.buf, last.root) then
+      if not last or last.stale or not is_module_source(event.buf, last.root) then
         return
       end
       local text_changed = last.ticks[event.buf] ~= api.nvim_buf_get_changedtick(event.buf)

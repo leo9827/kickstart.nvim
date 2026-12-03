@@ -227,10 +227,12 @@ checks['plugin-options'] = function()
     'codediff history mode hint should not show explorer actions'
   )
 
-  require('lazy').load { plugins = { 'oil.nvim' } }
+  require('lazy').load { plugins = { 'oil.nvim', 'gitsigns.nvim', 'colorful-winsep.nvim' } }
   local oil_cfg = require 'oil.config'
   assert(oil_cfg.win_options.statuscolumn == '', 'oil win_options.statuscolumn should stay empty for oil-git-status signs')
   assert(oil_cfg.win_options.signcolumn == 'yes:2', 'oil win_options.signcolumn should reserve two columns')
+  assert(require('gitsigns.config').config.max_file_length == 20000, 'gitsigns max_file_length should align with large_file')
+  assert(require('colorful-winsep.config').opts.animate.enabled == false, 'colorful-winsep animation should be disabled')
 
   -- Repeatable quickfix navigation: ]q then ; moves forward, , moves backward, and operator-pending d; does not repeat list jumps.
   local tmp = vim.fn.tempname()
@@ -257,6 +259,11 @@ checks['plugin-options'] = function()
   vim.cmd.enew()
   vim.api.nvim_buf_delete(qf_buf, { force = true })
   vim.fn.delete(tmp)
+
+  require('lazy').load { plugins = { 'noice.nvim' } }
+  vim.api.nvim_exec_autocmds('VimEnter', { modeline = false })
+  assert(require('noice.config').options.lsp.progress.enabled == false, 'noice lsp progress should be disabled while fidget handles it')
+  require('noice').disable()
 end
 
 checks['git-overview'] = function()
