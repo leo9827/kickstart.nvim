@@ -1,0 +1,12 @@
+-- Disabled by default to avoid extra Go CLI dependencies.
+-- Uncomment below and run `:GoInstallDeps` if you need `:GoTagAdd`, `:GoImpl`, `:GoJson`, or `:GoTestAdd`.
+-- return {
+--   'olexsmir/gopher.nvim',
+--   ft = 'go',
+--   dependencies = {
+--     'nvim-lua/plenary.nvim',
+--     'nvim-treesitter/nvim-treesitter',
+--   },
+--   opts = {},
+-- }
+return {}

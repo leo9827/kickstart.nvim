@@ -138,8 +138,10 @@ vim.o.termguicolors = true
 -- Show color column at 120 characters
 -- vim.o.colorcolumn = '120'
 
--- Use one global statusline across splits.
+-- Use one global statusline across splits and unified rounded floating borders.
 vim.o.laststatus = 3
+vim.o.winborder = 'rounded'
+vim.opt.fillchars = { eob = ' ', fold = ' ', foldopen = '', foldsep = ' ', foldclose = '', diff = '╱' }
 
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
@@ -220,6 +222,26 @@ vim.api.nvim_create_autocmd('BufReadPost', {
   end,
 })
 
+-- Keep cursorline only in the active non-floating window.
+local cursorline_group = vim.api.nvim_create_augroup('ActiveCursorLine', { clear = true })
+vim.api.nvim_create_autocmd({ 'WinEnter', 'BufEnter' }, {
+  group = cursorline_group,
+  callback = function()
+    if vim.api.nvim_win_get_config(0).relative == '' then
+      local ft = vim.bo.filetype
+      vim.wo.cursorline = ft ~= 'alpha' and ft ~= 'codediff-help'
+    end
+  end,
+})
+vim.api.nvim_create_autocmd('WinLeave', {
+  group = cursorline_group,
+  callback = function()
+    if vim.api.nvim_win_get_config(0).relative == '' then
+      vim.wo.cursorline = false
+    end
+  end,
+})
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -249,6 +271,7 @@ require('lazy').setup({
     'folke/which-key.nvim',
     event = 'VimEnter', -- Sets the loading event to 'VimEnter'
     opts = {
+      preset = 'helix',
       -- delay between pressing a key and opening which-key (milliseconds)
       -- this setting is independent of vim.o.timeoutlen
       delay = 0,
@@ -298,6 +321,8 @@ require('lazy').setup({
         { '<leader>g', group = '[G]it' },
         { '<leader>w', group = '[W]orkspace' },
         { '<leader>m', group = '[M]arks' },
+        { '<leader>x', group = '[X] Diagnostics' },
+        { '<leader>c', group = '[C]ode / Copy', mode = { 'n', 'v' } },
       },
     },
   },
@@ -369,11 +394,11 @@ require('lazy').setup({
         desc = '[S]earch recent files in current directory',
       },
       {
-        '<leader><leader>',
+        '<leader>sb',
         function()
           require('telescope.builtin').buffers()
         end,
-        desc = 'Find existing buffers',
+        desc = '[S]earch [B]uffers',
       },
       {
         '<leader>/',
@@ -419,7 +444,7 @@ require('lazy').setup({
           return vim.fn.executable 'make' == 1
         end,
       },
-      { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
+      { 'echasnovski/mini.icons', enabled = vim.g.have_nerd_font },
     },
     config = function()
       -- Picker shortcuts: <C-/> in insert mode, ? in normal mode.
@@ -523,7 +548,9 @@ require('lazy').setup({
             end
           end
 
-          map('<leader>rn', vim.lsp.buf.rename, '[R]e[n]ame')
+          vim.keymap.set('n', '<leader>rn', function()
+            return ':IncRename ' .. vim.fn.expand '<cword>'
+          end, { buffer = event.buf, expr = true, desc = 'LSP: [R]e[n]ame' })
           map('<leader>ca', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
           map('gr', telescope 'lsp_references', '[G]oto [R]eferences')
           map('gi', telescope 'lsp_implementations', '[G]oto [I]mplementation')
@@ -617,20 +644,8 @@ require('lazy').setup({
           },
         } or {},
 
-        virtual_text = {
-          source = 'if_many',
-          spacing = 2,
-          -- severity = { min = vim.diagnostic.severity.WARN },
-          format = function(diagnostic)
-            local diagnostic_message = {
-              [vim.diagnostic.severity.ERROR] = diagnostic.message,
-              [vim.diagnostic.severity.WARN] = diagnostic.message,
-              [vim.diagnostic.severity.INFO] = diagnostic.message,
-              [vim.diagnostic.severity.HINT] = diagnostic.message,
-            }
-            return diagnostic_message[diagnostic.severity]
-          end,
-        },
+        virtual_text = false,
+        virtual_lines = false,
       }
 
       -- LSP servers and clients are able to communicate to each other what features they support.
@@ -665,6 +680,24 @@ require('lazy').setup({
           settings = {
             gopls = {
               buildFlags = { '-tags=integration,integration_unittest,legacy_integration' },
+              gofumpt = true,
+              staticcheck = true,
+              analyses = {
+                unusedparams = true,
+                shadow = true,
+                nilness = true,
+                unusedwrite = true,
+                useany = true,
+              },
+              hints = {
+                assignVariableTypes = true,
+                compositeLiteralFields = true,
+                compositeLiteralTypes = true,
+                constantValues = true,
+                functionTypeParameters = true,
+                parameterNames = true,
+                rangeVariableTypes = true,
+              },
             },
           },
         },
@@ -734,14 +767,14 @@ require('lazy').setup({
         -- By default, you may press `<c-space>` to show the documentation.
         -- Optionally, set `auto_show = true` to show the documentation after a delay.
         documentation = {
-          auto_show = false,
-          auto_show_delay_ms = 500,
+          auto_show = true,
+          auto_show_delay_ms = 200,
           window = { border = 'rounded', winblend = 5 },
         },
       },
 
       sources = {
-        default = { 'lsp', 'path', 'snippets', 'lazydev' },
+        default = { 'lsp', 'path', 'snippets', 'buffer', 'lazydev' },
         providers = {
           lazydev = {
             module = 'lazydev.integrations.blink',
@@ -751,7 +784,7 @@ require('lazy').setup({
       },
 
       fuzzy = {
-        implementation = 'lua',
+        implementation = 'prefer_rust_with_warning',
       },
 
       -- Shows a signature help window while you type arguments for a function
@@ -795,15 +828,23 @@ require('lazy').setup({
         'c',
         'diff',
         'go',
+        'gomod',
+        'gosum',
+        'gowork',
         'html',
+        'json',
         'lua',
         'luadoc',
         'markdown',
         'markdown_inline',
         'python',
         'query',
+        'regex',
+        'sql',
+        'toml',
         'vim',
         'vimdoc',
+        'yaml',
       }
 
       vim.treesitter.language.register('bash', 'sh')
@@ -938,7 +979,6 @@ require('lazy').setup({
   { import = 'custom.plugins.ui-enhancement' },
   { import = 'custom.plugins.navigation' },
   { import = 'custom.plugins.editing' },
-  { import = 'custom.plugins.terminal' },
   { import = 'custom.plugins.language-specific' },
   { import = 'custom.plugins.utils' },
   { import = 'custom.plugins.session' },
