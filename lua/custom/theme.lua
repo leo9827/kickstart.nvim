@@ -105,6 +105,9 @@ local function apply_highlights()
     TelescopeResultsTitle = 'TelescopeTitle',
     TelescopePreviewTitle = 'TelescopeTitle',
     TelescopePromptPrefix = 'TelescopeTitle',
+    SnacksInputNormal = 'NormalFloat',
+    SnacksInputBorder = 'FloatBorder',
+    SnacksInputTitle = 'FloatTitle',
   }
   for group, target in pairs(links) do
     vim.api.nvim_set_hl(0, group, { link = target })

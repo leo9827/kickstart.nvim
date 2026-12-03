@@ -1,7 +1,7 @@
 local theme = require 'custom.theme'
 require('lazy').load { plugins = { 'lualine.nvim' } }
 require('lazy').load { plugins = { 'lazygit.nvim' } }
-require('lazy').load { plugins = { 'dressing.nvim', 'noice.nvim', 'blink.cmp', 'telescope.nvim' } }
+require('lazy').load { plugins = { 'snacks.nvim', 'noice.nvim', 'blink.cmp', 'telescope.nvim' } }
 
 for _, background in ipairs { 'light', 'dark', 'light' } do
   local channel = background == 'dark' and '1919' or 'ffff'
@@ -25,7 +25,7 @@ for _, background in ipairs { 'light', 'dark', 'light' } do
     local hl = vim.api.nvim_get_hl(0, { name = group })
     assert(hl.bg == nil and not hl.reverse, group .. ' has an opaque background')
   end
-  for _, group in ipairs { 'NormalFloat', 'BlinkCmpMenu', 'BlinkCmpDoc', 'BlinkCmpSignatureHelp', 'NoiceCmdlinePopup' } do
+  for _, group in ipairs { 'NormalFloat', 'BlinkCmpMenu', 'BlinkCmpDoc', 'BlinkCmpSignatureHelp', 'NoiceCmdlinePopup', 'SnacksInputNormal' } do
     local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
     assert(hl.bg == (dark and 0x3f3f3f or 0xf2f0e5), group .. ' did not follow the floating window theme')
   end

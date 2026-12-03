@@ -101,6 +101,20 @@ local function apply(bufnr)
     end)
   end
   update_breadcrumbs(bufnr, large, previous)
+  if package.loaded['nvim-highlight-colors'] then
+    local ns = vim.api.nvim_get_namespaces()['nvim-highlight-colors']
+    if large then
+      if ns then
+        vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
+      end
+    elseif mode_changed then
+      local highlight_colors = require 'nvim-highlight-colors'
+      if highlight_colors.is_active() then
+        highlight_colors.turnOff()
+        highlight_colors.turnOn()
+      end
+    end
+  end
   if mode_changed and package.loaded['treesitter-context'] then
     local context = require 'treesitter-context'
     if context.enabled() then
