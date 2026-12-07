@@ -201,7 +201,7 @@ checks['plugin-options'] = function()
   assert(provider_selector(0, 'grug-far', 'nofile') == '', 'grug-far folding provider is enabled')
   assert(provider_selector(0, 'qf', 'quickfix') == '', 'quickfix folding provider is enabled')
   assert(provider_selector(0, 'snacks_input', 'prompt') == '', 'snacks_input folding provider is enabled')
-  assert(require('codediff.config').options.diff.layout == 'side-by-side', 'CodeDiff must default to side-by-side')
+  assert(require('codediff.config').options.diff.layout == 'inline', 'CodeDiff must default to inline')
   assert(vim.fn.exists ':IncRename' == 2, 'IncRename command is missing')
   require('aerial').sync_load()
   local aerial = require 'aerial.config'

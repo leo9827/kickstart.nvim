@@ -12,7 +12,7 @@ return {
   },
   opts = {
     diff = {
-      layout = 'side-by-side',
+      layout = 'inline',
       disable_inlay_hints = true,
       cycle_next_hunk = true,
       cycle_next_file = true,
