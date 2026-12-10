@@ -21,6 +21,8 @@ local themes = {
       FlashMatch = { fg = '#202124', bg = '#ffd54f', bold = true },
       JumpCursorBeaconStrong = { bg = '#ffcc00' },
       JumpCursorBeaconSoft = { bg = '#b26a00' },
+      MCursor = { fg = '#ffffff', bg = '#205ea6', bold = true },
+      MCursorVisual = { bg = '#d6e4f0' },
       NotifyBackground = { bg = '#f2f0e5' },
     },
   },
@@ -42,6 +44,8 @@ local themes = {
       FlashMatch = { fg = '#ffffff', bg = '#2f7eb5', bold = true },
       JumpCursorBeaconStrong = { bg = '#ffcc00' },
       JumpCursorBeaconSoft = { bg = '#b26a00' },
+      MCursor = { fg = '#1f1f1f', bg = '#a0c4d7', bold = true },
+      MCursorVisual = { bg = '#3c505c' },
       NotifyBackground = { bg = '#3f3f3f' },
     },
   },
@@ -157,7 +161,7 @@ function M.apply(background)
   end
   config.base46.theme = selected.base46
   vim.g.nvconfig = config
-  vim.fn.mkdir(vim.g.base46_cache, 'p')
+  vim.fs.mkdir(vim.g.base46_cache, { parents = true })
   require('base46').load_all_highlights()
   apply_highlights()
   refresh_lualine()

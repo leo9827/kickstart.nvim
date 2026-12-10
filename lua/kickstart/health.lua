@@ -55,7 +55,7 @@ return {
 
     vim.health.info 'External development tools are managed globally through Mise.'
 
-    local uv = vim.uv or vim.loop
+    local uv = vim.uv
     vim.health.info('System Information: ' .. vim.inspect(uv.os_uname()))
 
     check_version()

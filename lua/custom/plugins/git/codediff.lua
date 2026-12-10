@@ -119,7 +119,7 @@ return {
       callback = function(ev)
         vim.keymap.set('n', '?', function()
           require('codediff.ui.keymap_help').toggle(vim.api.nvim_get_current_tabpage())
-        end, { buffer = ev.buf, silent = true, nowait = true, desc = 'Show keymap help' })
+        end, { buf = ev.buf, silent = true, nowait = true, desc = 'Show keymap help' })
       end,
     })
 

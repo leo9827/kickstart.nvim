@@ -17,7 +17,6 @@ vim.keymap.set('n', '<leader>Y', [["+Y]], { desc = 'Yank line to system clipboar
 vim.keymap.set({ 'n', 'v' }, '<leader>d', '"_d', { desc = 'Delete without yanking' })
 vim.keymap.set({ 'n', 'v' }, '<leader>cc', '"_c', { desc = 'Change without yanking' })
 
-vim.keymap.set('n', 'Q', '<nop>')
 vim.keymap.set('n', '<leader>S', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], {
   desc = 'Substitute word under cursor',
 })
@@ -56,7 +55,19 @@ vim.api.nvim_create_autocmd('FileType', {
       else
         pcall(vim.cmd.bdelete)
       end
-    end, { buffer = ev.buf, silent = true, nowait = true, desc = 'Close window' })
+    end, { buf = ev.buf, silent = true, nowait = true, desc = 'Close window' })
+  end,
+})
+
+-- Keep non-floating sidebar windows pinned across `:only`.
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('PinSidebars', { clear = true }),
+  pattern = { 'neo-tree', 'aerial' },
+  callback = function(ev)
+    local win = ev.win and ev.win ~= 0 and ev.win or vim.fn.bufwinid(ev.buf)
+    if win ~= -1 and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative == '' then
+      vim.wo[win].winpinned = true
+    end
   end,
 })
 
@@ -68,7 +79,7 @@ vim.api.nvim_create_autocmd('BufWritePre', {
       return
     end
     local file = vim.uv.fs_realpath(ev.match) or ev.match
-    vim.fn.mkdir(vim.fn.fnamemodify(file, ':p:h'), 'p')
+    vim.fs.mkdir(vim.fn.fnamemodify(file, ':p:h'), { parents = true })
   end,
 })
 

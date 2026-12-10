@@ -1,5 +1,5 @@
 local function map(lhs, rhs, desc)
-  vim.keymap.set('n', lhs, rhs, { buffer = true, desc = desc })
+  vim.keymap.set('n', lhs, rhs, { buf = 0, desc = desc })
 end
 
 map('<leader>ge', 'oif err != nil {<CR>}<Esc>Oreturn err<Esc>', '[G]o [E]rror return')

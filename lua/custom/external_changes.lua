@@ -102,7 +102,8 @@ function M.setup()
       baseline[event.buf], pending[event.buf], latest[event.buf] = nil, nil, nil
     end,
   })
-  api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
+  -- Nvim 0.13 'autoread' watches files in real time; keep FocusGained/BufEnter as fallback.
+  api.nvim_create_autocmd({ 'FocusGained', 'BufEnter' }, {
     group = group,
     callback = function()
       if checking or vim.fn.mode():match '[ciR]' then

@@ -1,6 +1,6 @@
 # Neovim configuration
 
-My Neovim setup, based on Kickstart and built for Neovim 0.12.
+My Neovim setup, based on Kickstart and built for Neovim 0.13.
 
 Release notes are in the [changelog](CHANGELOG.md).
 

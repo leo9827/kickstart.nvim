@@ -283,7 +283,7 @@ function M.output()
   api.nvim_buf_set_lines(0, 0, -1, false, lines)
   vim.bo.modifiable = false
   vim.bo.modified = false
-  vim.keymap.set('n', 'q', '<cmd>close<CR>', { buffer = true, desc = 'Close test output' })
+  vim.keymap.set('n', 'q', '<cmd>close<CR>', { buf = 0, desc = 'Close test output' })
 end
 
 function M.failures()

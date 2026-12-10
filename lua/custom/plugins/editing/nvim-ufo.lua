@@ -18,6 +18,7 @@ return {
           filetype == 'neo-tree'
           or filetype == 'grug-far'
           or filetype == 'qf'
+          or filetype == 'directory'
           or filetype:match '^snacks_'
           or filetype:match '^codediff'
           or name:match '^codediff://'

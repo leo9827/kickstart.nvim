@@ -5,7 +5,7 @@ vim.notify = function(message, level)
   messages[#messages + 1] = { message = tostring(message), level = level }
 end
 local directory = vim.fn.tempname()
-vim.fn.mkdir(directory, 'p')
+vim.fs.mkdir(directory, { parents = true })
 directory = vim.uv.fs_realpath(directory)
 local function check(value, message)
   assert(value, message)
@@ -130,7 +130,7 @@ check(api.nvim_buf_get_lines(buf, 2, 3, false)[1] == 'later unsaved edit', 'revi
 -- Native conflict handling must remain in charge; our plugin installs no FileChangedShell override.
 check(#api.nvim_get_autocmds { group = 'external-file-changes', event = 'FileChangedShell' } == 0, 'external reload overrides conflict handling')
 local conflict = api.nvim_create_autocmd('FileChangedShell', {
-  buffer = buf,
+  buf = buf,
   callback = function()
     vim.v.fcs_choice = 'ignore'
   end,
@@ -237,13 +237,13 @@ api.nvim_set_current_buf(smallbuf)
 -- The same LSP document-jump path used by a single definition result also marks short jumps.
 api.nvim_set_current_buf(codebuf)
 api.nvim_win_set_cursor(0, { 1, 0 })
-api.nvim_exec_autocmds('CursorMoved', { buffer = codebuf })
+api.nvim_exec_autocmds('CursorMoved', { buf = codebuf })
 vim.wait(400)
 vim.lsp.util.show_document({
-  uri = vim.uri_from_bufnr(codebuf),
+  uri = vim.uri.from_buf(codebuf),
   range = { start = { line = 1, character = 2 }, ['end'] = { line = 1, character = 8 } },
 }, 'utf-16', { focus = true })
-api.nvim_exec_autocmds('CursorMoved', { buffer = codebuf })
+api.nvim_exec_autocmds('CursorMoved', { buf = codebuf })
 settle()
 check(api.nvim_win_get_cursor(0)[1] == 2, 'definition navigation failed')
 check(#marks(codebuf, 'JumpCursorBeacon') > 0, 'short definition jump has no beacon')

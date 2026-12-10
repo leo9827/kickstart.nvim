@@ -2,6 +2,7 @@ return {
   'nvim-lualine/lualine.nvim',
   event = 'VeryLazy',
   opts = function()
+    local mcursor_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
     return {
       options = {
         theme = require('custom.theme').lualine_theme(),
@@ -31,6 +32,16 @@ return {
               return '  @' .. register
             end,
             color = 'DiagnosticWarn',
+          },
+          {
+            function()
+              local count = #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, {})
+              if count == 0 then
+                return ''
+              end
+              return 'MC ' .. count
+            end,
+            color = 'DiagnosticInfo',
           },
         },
         lualine_x = {

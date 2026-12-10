@@ -13,7 +13,7 @@ function M.open(before, after, filetype, titles)
     vim.bo.modified = false
     vim.wo.winbar = ' ' .. title:gsub('%%', '%%%%')
     vim.cmd.diffthis()
-    vim.keymap.set('n', 'q', '<cmd>tabclose<CR>', { buffer = true, desc = 'Close comparison' })
+    vim.keymap.set('n', 'q', '<cmd>tabclose<CR>', { buf = 0, desc = 'Close comparison' })
   end
   vim.cmd.tabnew()
   fill(before, titles[1])

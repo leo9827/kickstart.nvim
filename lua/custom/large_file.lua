@@ -97,7 +97,7 @@ local function apply(bufnr)
     vim.bo[bufnr].syntax = previous.syntax
     vim.bo[bufnr].indentexpr = previous.indentexpr
     vim.diagnostic.enable(previous.diagnostics, { bufnr = bufnr })
-    api.nvim_exec_autocmds('FileType', { buffer = bufnr, modeline = false })
+    api.nvim_exec_autocmds('FileType', { buf = bufnr, modeline = false })
     if package.loaded.ufo then
       require('ufo').attach(bufnr)
     end

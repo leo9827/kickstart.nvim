@@ -18,6 +18,8 @@ checks['plugins'] = function()
     assert(vim.fn.maparg(lhs, 'n') ~= '', lhs .. ' mapping is missing')
   end
   assert(vim.o.winborder == 'rounded', 'winborder must be rounded')
+  assert(vim.o.scrolloffpad == 1, 'scrolloffpad must be enabled')
+  assert(vim.fn.maparg('Q', 'n') == '', 'Q must remain native for multicursor')
   local wk_opts = require('which-key.config').options
   assert(wk_opts.preset == 'helix', 'which-key preset must be helix')
   local groups = {}
@@ -90,7 +92,7 @@ checks['last-position'] = function()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'first', 'second', 'third' })
   vim.api.nvim_buf_set_mark(0, '"', 2, 0, {})
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
-  vim.api.nvim_exec_autocmds('BufReadPost', { buffer = 0 })
+  vim.api.nvim_exec_autocmds('BufReadPost', { buf = 0 })
   assert(vim.api.nvim_win_get_cursor(0)[1] == 2, 'last position was not restored')
 end
 
@@ -100,10 +102,10 @@ checks['textobjects'] = function()
   vim.cmd 'setfiletype lua'
   vim.cmd 'doautocmd BufReadPost'
   assert(vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()], 'Treesitter highlighter is inactive')
-  for _, lhs in ipairs { 'af', 'if', 'ac', 'ic', 'aC', 'iC', 'ad', 'id', 'al', 'il' } do
+  for _, lhs in ipairs { 'af', 'if', 'ac', 'ic', 'aC', 'iC', 'ad', 'id', 'aL', 'iL' } do
     assert(vim.fn.maparg(lhs, 'x') ~= '', lhs .. ' textobject is missing')
   end
-  for _, lhs in ipairs { 'ab', 'ib', 'as', 'is' } do
+  for _, lhs in ipairs { 'ab', 'ib', 'as', 'is', 'al', 'il' } do
     assert(vim.fn.maparg(lhs, 'x') == '' and vim.fn.maparg(lhs, 'o') == '', lhs .. ' must remain native')
   end
   vim.api.nvim_win_set_cursor(0, { 2, 4 })
@@ -201,6 +203,19 @@ checks['plugin-options'] = function()
   assert(provider_selector(0, 'grug-far', 'nofile') == '', 'grug-far folding provider is enabled')
   assert(provider_selector(0, 'qf', 'quickfix') == '', 'quickfix folding provider is enabled')
   assert(provider_selector(0, 'snacks_input', 'prompt') == '', 'snacks_input folding provider is enabled')
+  assert(provider_selector(0, 'directory', 'nofile') == '', 'directory folding provider is enabled')
+
+  -- Sidebar filetypes pin their non-floating window against :only.
+  local main_win = vim.api.nvim_get_current_win()
+  vim.cmd.vsplit()
+  vim.cmd.enew()
+  local pinned_win = vim.api.nvim_get_current_win()
+  vim.bo.filetype = 'aerial'
+  assert(vim.wo[pinned_win].winpinned == true, 'sidebar window was not pinned')
+  vim.api.nvim_set_current_win(main_win)
+  vim.cmd.only()
+  assert(#vim.api.nvim_tabpage_list_wins(0) == 2, 'pinned sidebar was closed by :only')
+  vim.api.nvim_win_close(pinned_win, true)
   assert(require('codediff.config').options.diff.layout == 'inline', 'CodeDiff must default to inline')
   assert(vim.fn.exists ':IncRename' == 2, 'IncRename command is missing')
   require('aerial').sync_load()
@@ -271,7 +286,7 @@ checks['git-overview'] = function()
   require('lazy').load { plugins = { 'mini.nvim', 'gitsigns.nvim' } }
   local map = require 'mini.map'
   local directory = vim.fn.tempname()
-  vim.fn.mkdir(directory, 'p')
+  vim.fs.mkdir(directory, { parents = true })
   local function git(...)
     local command = { 'git', '-C', directory }
     vim.list_extend(command, { ... })
@@ -318,7 +333,7 @@ checks['git-overview'] = function()
   assert(map.config.symbols.scroll_view == '', 'viewport indicator must be hidden')
   local function check_cursor(line, row)
     api.nvim_win_set_cursor(0, { line, 0 })
-    api.nvim_exec_autocmds('CursorMoved', { buffer = source })
+    api.nvim_exec_autocmds('CursorMoved', { buf = source })
     assert(
       vim.wait(1000, function()
         local cursor_marks = api.nvim_buf_get_extmarks(map.current.buf_data.map, api.nvim_get_namespaces().MiniMapScrollLine, 0, -1, { details = true })
@@ -344,7 +359,7 @@ checks['git-overview'] = function()
   )
   check_cursor(120, height + 9)
   api.nvim_buf_set_lines(source, 0, -1, false, { 'one', 'two', 'three' })
-  api.nvim_exec_autocmds('TextChanged', { buffer = source })
+  api.nvim_exec_autocmds('TextChanged', { buf = source })
   assert(
     vim.wait(1000, function()
       return api.nvim_buf_line_count(map.current.buf_data.map) == 3
@@ -367,7 +382,7 @@ checks['git-overview'] = function()
   )
   api.nvim_set_current_buf(source)
   vim.b.large_file = true
-  api.nvim_exec_autocmds('BufEnter', { buffer = source })
+  api.nvim_exec_autocmds('BufEnter', { buf = source })
   vim.wait(100)
   assert(not map_win(), 'large-file mode retained overview')
   vim.fn.delete(directory, 'rf')

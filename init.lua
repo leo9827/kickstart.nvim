@@ -113,6 +113,7 @@ vim.o.cursorline = true
 
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.o.scrolloff = 8
+vim.o.scrolloffpad = 1
 
 -- Ctrl-D 和 Ctrl-U 每次滚动 5 行
 -- vim.o.scroll = 5
@@ -189,16 +190,15 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
 
--- Highlight when yanking (copying) text
---  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
-vim.api.nvim_create_autocmd('TextYankPost', {
-  desc = 'Highlight when yanking (copying) text',
+-- Highlight when yanking or putting text
+--  See `:help vim.hl.hl_op()`
+vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+  desc = 'Highlight when yanking or putting text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', {
     clear = true,
   }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -245,7 +245,7 @@ vim.api.nvim_create_autocmd('WinLeave', {
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local lazy_module = lazypath .. '/lua/lazy/init.lua'
 if not uv.fs_stat(lazy_module) then
   if uv.fs_stat(lazypath) then
@@ -537,7 +537,7 @@ require('lazy').setup({
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
             vim.keymap.set(mode, keys, func, {
-              buffer = event.buf,
+              buf = event.buf,
               desc = 'LSP: ' .. desc,
             })
           end
@@ -550,7 +550,7 @@ require('lazy').setup({
 
           vim.keymap.set('n', '<leader>rn', function()
             return ':IncRename ' .. vim.fn.expand '<cword>'
-          end, { buffer = event.buf, expr = true, desc = 'LSP: [R]e[n]ame' })
+          end, { buf = event.buf, expr = true, desc = 'LSP: [R]e[n]ame' })
           map('<leader>ca', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
           map('gr', telescope 'lsp_references', '[G]oto [R]eferences')
           map('gi', telescope 'lsp_implementations', '[G]oto [I]mplementation')
@@ -573,13 +573,13 @@ require('lazy').setup({
               clear = false,
             })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.document_highlight,
             })
 
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
@@ -592,7 +592,7 @@ require('lazy').setup({
                 vim.lsp.buf.clear_references()
                 vim.api.nvim_clear_autocmds {
                   group = 'kickstart-lsp-highlight',
-                  buffer = event2.buf,
+                  buf = event2.buf,
                 }
               end,
             })
@@ -935,8 +935,8 @@ require('lazy').setup({
         { 'iC', '@call.inner', 'Select inner call' },
         { 'ad', '@conditional.outer', 'Select outer conditional' },
         { 'id', '@conditional.inner', 'Select inner conditional' },
-        { 'al', '@loop.outer', 'Select outer loop' },
-        { 'il', '@loop.inner', 'Select inner loop' },
+        { 'aL', '@loop.outer', 'Select outer loop' },
+        { 'iL', '@loop.inner', 'Select inner loop' },
       }
       for _, selection in ipairs(selections) do
         map({ 'x', 'o' }, selection[1], function()

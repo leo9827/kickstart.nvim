@@ -36,6 +36,8 @@ for _, background in ipairs { 'light', 'dark', 'light' } do
   local border = vim.api.nvim_get_hl(0, { name = 'TelescopePromptBorder', link = false })
   assert(border.fg ~= border.bg, 'Telescope rounded border is invisible')
   assert(vim.api.nvim_get_hl(0, { name = 'NotifyBackground' }).bg == (dark and 0x3f3f3f or 0xf2f0e5), 'notification background did not follow')
+  assert(vim.api.nvim_get_hl(0, { name = 'MCursor' }).bg == (dark and 0xa0c4d7 or 0x205ea6), 'MCursor did not follow background')
+  assert(vim.api.nvim_get_hl(0, { name = 'MCursorVisual' }).bg == (dark and 0x3c505c or 0xd6e4f0), 'MCursorVisual did not follow background')
   local variant = dark and '/config.delta.yml' or '/config-light.delta.yml'
   assert(
     vim.g.lazygit_use_custom_config_file_path == 1 and vim.g.lazygit_config_file_path:sub(-#variant) == variant,

@@ -28,9 +28,9 @@ vim.g.clipboard = {
   cache_enabled = 0,
 }
 local dir = vim.fn.tempname()
-vim.fn.mkdir(dir .. '/pkg', 'p')
+vim.fs.mkdir(dir .. '/pkg', { parents = true })
 dir = vim.uv.fs_realpath(dir)
-vim.fn.mkdir(dir .. '/.git', 'p')
+vim.fs.mkdir(dir .. '/.git', { parents = true })
 local function check(ok, message)
   assert(ok, message .. '\nMessages: ' .. table.concat(messages, '\n'))
 end
@@ -364,7 +364,7 @@ local function test_go_tests()
   go_at(3)
   check(go.status():find('pass', 1, true), 'real passing test')
   eq(api.nvim_get_current_win(), win, 'test completion does not steal focus')
-  vim.fn.mkdir(dir .. '/other', 'p')
+  vim.fs.mkdir(dir .. '/other', { parents = true })
   local other_path = dir .. '/other/broken_test.go'
   vim.fn.writefile({ 'package other', 'import "testing"', 'func TestBroken(t *testing.T) { t.Fatal("broken") }' }, other_path)
   vim.cmd.edit { args = { other_path }, bang = true }
@@ -390,7 +390,7 @@ local function test_go_tests()
   vim.cmd.cclose()
   api.nvim_set_current_buf(buf)
   api.nvim_buf_set_lines(buf, 3, 4, false, { 'func TestFail(t *testing.T) { t.Log("fixed") }' })
-  api.nvim_exec_autocmds('TextChanged', { buffer = buf })
+  api.nvim_exec_autocmds('TextChanged', { buf = buf })
   check(go.status():find('stale', 1, true), 'editing marks result stale')
   go.rerun()
   check(messages[#messages]:find('Save Go changes', 1, true), 'unsaved changes do not run old code')
@@ -428,7 +428,7 @@ local function test_go_tests()
   keys 'q'
 
   -- A package without tests and a skipped test must not be advertised as passing.
-  vim.fn.mkdir(dir .. '/empty', 'p')
+  vim.fs.mkdir(dir .. '/empty', { parents = true })
   local empty_path = dir .. '/empty/empty.go'
   vim.fn.writefile({ 'package empty' }, empty_path)
   vim.cmd.edit { args = { empty_path }, bang = true }
