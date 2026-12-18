@@ -6,6 +6,8 @@ checks['plugins'] = function()
     '<leader>u',
     '<leader>wp',
     '<leader>gd',
+    '<leader>gb',
+    '<leader>gB',
     '-',
     '<leader>sp',
     '<leader>z',
@@ -34,6 +36,8 @@ checks['plugins'] = function()
   local plugins = require('lazy.core.config').plugins
   assert(plugins['telescope-undo.nvim'], 'telescope-undo plugin is missing')
   assert(plugins['codediff.nvim'], 'codediff plugin is missing')
+  assert(plugins['diffbandit.nvim'], 'DiffBandit plugin is missing')
+  assert(not package.loaded.diffbandit, 'DiffBandit should load on demand')
   assert(not plugins['diffview.nvim'], 'diffview plugin must be removed')
   assert(plugins['grug-far.nvim'], 'grug-far plugin is missing')
   assert(not plugins['nvim-spectre'], 'nvim-spectre plugin must be removed')

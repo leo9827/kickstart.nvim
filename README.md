@@ -97,6 +97,12 @@ contents on disk.
 
 ## Git overview
 
+`Space g b` opens all changes in DiffBandit. `Space g B` opens staged changes.
+Use `]c` and `[c` for changes, `]f` and `[f` for files, and `q` to return.
+Wrapped rows start with `↪`. DiffBandit selects curved connectors on supported
+terminals and text connectors elsewhere. `Space g d` and `Space g D` keep
+the inline CodeDiff views.
+
 A thin strip at the right edge maps the current file's Git changes: green for
 added lines, red for changed or deleted lines. Long files fit the editor height;
 short files use one row per line. It follows editor resizing and has no scroll
