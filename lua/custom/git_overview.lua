@@ -3,13 +3,11 @@ local M = {}
 function M.setup()
   local map = require 'mini.map'
   map.setup {
-    integrations = {
-      map.gen_integration.gitsigns { add = 'GitSignsAdd', change = 'GitSignsDelete', delete = 'GitSignsDelete' },
-    },
+    integrations = { map.gen_integration.gitsigns() },
     symbols = {
       -- Identical symbols hide code shapes; one source row per cell keeps short files unscaled.
-      encode = { '█', '█', resolution = { row = 1, col = 1 } },
-      scroll_line = '▶',
+      encode = { '│', '│', resolution = { row = 1, col = 1 } },
+      scroll_line = '▸',
       scroll_view = '',
     },
     -- Keep the cursor marker beside Git colors so neither hides the other.
@@ -38,8 +36,8 @@ function M.setup()
     callback = vim.schedule_wrap(sync),
   })
   local function highlights()
-    vim.api.nvim_set_hl(0, 'MiniMapNormal', { link = 'Comment' })
-    vim.api.nvim_set_hl(0, 'MiniMapSymbolLine', { link = 'DiagnosticInfo' })
+    vim.api.nvim_set_hl(0, 'MiniMapNormal', { link = 'WinSeparator' })
+    vim.api.nvim_set_hl(0, 'MiniMapSymbolLine', { link = 'CursorLineNr' })
   end
   vim.api.nvim_create_autocmd('ColorScheme', { group = group, callback = highlights })
   highlights()

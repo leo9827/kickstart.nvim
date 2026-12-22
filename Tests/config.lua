@@ -331,17 +331,19 @@ checks['git-overview'] = function()
     found[mark[2]] = mark[4].hl_group
   end
   assert(found[0] == 'GitSignsDelete', 'top deletion is missing')
-  assert(found[math.floor(59 * height / 120)] == 'GitSignsDelete', 'middle change is misplaced')
+  assert(found[math.floor(59 * height / 120)] == 'GitSignsChange', 'middle change is misplaced or miscolored')
   assert(found[height - 1] == 'GitSignsAdd', 'bottom addition is missing')
   assert(api.nvim_win_get_width(map_win()) == 2 and not api.nvim_win_get_config(map_win()).focusable, 'overview must be narrow and unfocusable')
   assert(map.config.symbols.scroll_view == '', 'viewport indicator must be hidden')
+  assert(api.nvim_buf_get_lines(map.current.buf_data.map, 0, 1, false)[1] == ' │', 'overview must use a thin separator')
+  assert(api.nvim_get_hl(0, { name = 'MiniMapNormal' }).link == 'WinSeparator', 'overview must follow the window separator color')
   local function check_cursor(line, row)
     api.nvim_win_set_cursor(0, { line, 0 })
     api.nvim_exec_autocmds('CursorMoved', { buf = source })
     assert(
       vim.wait(1000, function()
         local cursor_marks = api.nvim_buf_get_extmarks(map.current.buf_data.map, api.nvim_get_namespaces().MiniMapScrollLine, 0, -1, { details = true })
-        return #cursor_marks == 1 and cursor_marks[1][2] == row and cursor_marks[1][3] == 0 and cursor_marks[1][4].virt_text[1][1] == '▶'
+        return #cursor_marks == 1 and cursor_marks[1][2] == row and cursor_marks[1][3] == 0 and cursor_marks[1][4].virt_text[1][1] == '▸'
       end),
       'cursor marker did not follow the source position'
     )
