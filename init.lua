@@ -35,8 +35,13 @@ vim.filetype.add {
   },
 }
 
--- Resolve external development tools through Mise.
-vim.env.PATH = vim.env.HOME .. '/.local/share/mise/shims:' .. vim.env.PATH
+-- Prefer activated tools and keep mise shims as a fallback for GUI launches.
+local shims = vim.env.HOME .. '/.local/share/mise/shims'
+local paths = vim.tbl_filter(function(path)
+  return path ~= shims
+end, vim.split(vim.env.PATH, ':'))
+table.insert(paths, shims)
+vim.env.PATH = table.concat(paths, ':')
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -736,7 +741,7 @@ require('lazy').setup({
       format_on_save = require('custom.formatting').on_save,
       formatters_by_ft = {
         lua = { 'stylua' },
-        go = { 'goimports', 'gofumpt' },
+        go = { 'goimports' },
       },
       formatters = {},
     },

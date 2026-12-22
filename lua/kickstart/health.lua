@@ -34,7 +34,6 @@ local check_external_reqs = function()
     'lua-language-server',
     'gopls',
     'goimports',
-    'gofumpt',
     'dlv',
     'stylua',
     'sqlfluff',

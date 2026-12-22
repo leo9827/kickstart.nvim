@@ -184,7 +184,7 @@ checks['go-lsp'] = function()
     'gopls did not attach'
   )
   local formatters = require('conform').list_formatters(0)
-  assert(formatters[1].name == 'goimports' and formatters[2].name == 'gofumpt', 'unexpected Go formatter chain')
+  assert(#formatters == 1 and formatters[1].name == 'goimports', 'expected only goimports for Go')
 end
 
 checks['plugin-options'] = function()
